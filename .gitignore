@@ -18,8 +18,6 @@ run_pypi_build.sh
 .ruff_cache/
 tests/
 
-# Research tree (code, experiments, examples, data)
-research/
 # Anything with a leading dot is ignored by default, but we can be explicit
 .*
 # except for .gitignore itself
