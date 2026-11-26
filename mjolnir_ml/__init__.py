@@ -11,7 +11,7 @@ Import from the functional entry point:
     from mjolnir_ml.admittance import admit, State
     from mjolnir_ml.datasets import ad_cases, pa_cases
 """
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 __all__ = [
     "__version__",

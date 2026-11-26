@@ -1,7 +1,7 @@
 mjolnir_ml — import-hierarchy refactor
 =====================================
 Date: 2026-11-25
-Package version: 0.1.1 (no version bump; import-path change only)
+Package version: 0.2.0 (breaking: import paths moved to subpackages)
 
 Summary
 -------
@@ -233,7 +233,7 @@ Verification
 Notes
 -----
 - No public function or class was renamed.
-- `__version__` stays 0.1.1; this is an import-path refactor, not a behavior
+- `__version__` is 0.2.0; this is an import-path refactor, not a behavior
   change.
 - `todo.md` records the full plan and delivered state.
 
