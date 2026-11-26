@@ -22,6 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from mjolnir_ml.admittance.calculus import State
+from mjolnir_ml.datasets._shared import assemble
 
 PASS = "pass"
 FAIL = "fail"
@@ -220,62 +221,22 @@ def cases_from_rows(rows) -> list:
 
     Required columns: `case_id`, `reviewer`, `obligation`, `verdict`.
     Optional: `vertical`, `creative`, `confirmed_verdict`,
-    `confirmed_days_ago`, `auditable`. Every reviewer must cover every
-    obligation of the case; conflicting confirmed facts are refused.
+    `confirmed_days_ago`, `auditable`. The shared loader enforces full reviewer
+    coverage and refuses duplicate verdicts and conflicting confirmed facts.
     """
-    rows = list(rows)
-    if not rows:
-        return []
-    missing = [c for c in _REQUIRED if c not in rows[0]]
-    if missing:
-        raise ValueError(f"missing required columns {missing}; "
-                         f"see AD_SCHEMA")
-    groups = {}
-    for row in rows:
-        cid = row["case_id"]
-        group = groups.setdefault(cid, {
-            "meta": row, "readings": {}, "confirmed": {},
-            "confirmed_days_ago": {}, "auditable": {}})
-        reviewer = row["reviewer"]
-        obligation = row["obligation"]
-        reading = group["readings"].setdefault(reviewer, {})
-        if obligation in reading:
-            raise ValueError(f"duplicate verdict for {cid!r}/{reviewer!r}/"
-                             f"{obligation!r}")
-        reading[obligation] = row["verdict"]
-
-        fact = row.get("confirmed_verdict")
-        if fact not in (None, ""):
-            previous = group["confirmed"].get(obligation, _MISSING)
-            if previous is not _MISSING and previous != fact:
-                raise ValueError(
-                    f"conflicting confirmed_verdict for {cid!r}/"
-                    f"{obligation!r}: {previous!r} vs {fact!r}")
-            group["confirmed"][obligation] = fact
-            age = row.get("confirmed_days_ago")
-            if age is not None:
-                group["confirmed_days_ago"][obligation] = age
-        if "auditable" in row:
-            group["auditable"][obligation] = bool(row["auditable"])
-
-    out = []
-    for cid in sorted(groups):
-        group = groups[cid]
-        obligations = tuple(sorted({o for reading in group["readings"].values()
-                                    for o in reading}))
-        channel = tuple(o for o in obligations
-                        if group["auditable"].get(o, True))
-        out.append(Case(
-            cid, group["meta"].get("vertical", ""),
-            group["meta"].get("creative", ""), obligations,
-            group["readings"], group["confirmed"],
-            group["confirmed_days_ago"], channel))
-    return out
+    return [Case(g.case_id, g.meta.get("vertical", ""),
+                 g.meta.get("creative", ""), g.items, g.readings,
+                 g.confirmed, g.days, g.channel)
+            for g in assemble(rows, required=_REQUIRED,
+                              item_field="obligation",
+                              channel_field="auditable",
+                              schema_name="AD_SCHEMA")]
 
 
-_MISSING = object()
 
+AdCase = Case
+ad_cases_from_rows = cases_from_rows
 
-__all__ = ["PASS", "FAIL", "AD_VALUES", "AD_SCHEMA", "Case", "ad_cases",
-           "ad_case", "ad_state", "ad_rows", "ad_calibration",
-           "cases_from_rows"]
+__all__ = ["PASS", "FAIL", "AD_VALUES", "AD_SCHEMA", "AdCase", "Case",
+           "ad_cases", "ad_case", "ad_state", "ad_rows", "ad_calibration",
+           "ad_cases_from_rows", "cases_from_rows"]

@@ -2,7 +2,7 @@
 
 AUTHORING (the only runtime-facing surface):
 
-    from mjolnir_ml import dsl, rule, RELEASE, ASK, DENY, DecisionPolicyBase
+    from mjolnir_ml.core import dsl, rule, RELEASE, ASK, DENY, DecisionPolicyBase
 
     @dsl
     class FraudPolicy(DecisionPolicyBase):

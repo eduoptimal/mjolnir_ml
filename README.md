@@ -4,7 +4,7 @@
 
 [![Version](https://img.shields.io/badge/version-0.1.1-blue.svg)](pyproject.toml)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/tests-401%20passing-brightgreen.svg)](#validation)
+[![Tests](https://img.shields.io/badge/tests-530%20passing-brightgreen.svg)](#validation)
 [![Audit coverage](https://img.shields.io/badge/audit%20coverage-100%25-brightgreen.svg)](#validation)
 [![Coverage](https://img.shields.io/badge/package%20coverage-100%25-yellowgreen.svg)](#validation)
 [![Audit](https://img.shields.io/badge/audit-Ed25519%20replay-black.svg)](#developer-and-auditor-surfaces)
@@ -44,13 +44,33 @@ pip install "mjolnir-ml[all]"       # issuer + auditor + sklearn examples
 The audit path is model-free. Importing it does not load `DecisionModel`,
 `sklearn`, or `numpy`.
 
+## Import convention
+
+The root package is a **version marker only**. Import from the functional
+subpackage that owns the concern:
+
+```python
+from mjolnir_ml.core import DecisionModel, dsl, rule
+from mjolnir_ml.calibration import Kappa, fit_kappa
+from mjolnir_ml.release import Costs, RiskControlledReleaseGate
+from mjolnir_ml.warrant import WarrantLedger
+from mjolnir_ml.auditor import verify_bundle
+from mjolnir_ml.operations import LiveSession, DiscoverySession
+from mjolnir_ml.admittance import State, admit
+from mjolnir_ml.datasets import ad_cases, pa_cases
+```
+
+`from mjolnir_ml import <symbol>` is not supported; the root `__all__` is
+`["__version__"]`. The only root-level names are `__version__` and the
+subpackages themselves.
+
 ## Quickstart
 
 ### 1. Declare the policy
 
 ```python
-from mjolnir_ml import (DecisionModel, DecisionPolicyBase, DENY, RELEASE,
-                        dsl, rule)
+from mjolnir_ml.core import (DecisionModel, DecisionPolicyBase, DENY,
+                             RELEASE, dsl, rule)
 
 
 @dsl
@@ -102,7 +122,7 @@ policies over `p_event`, `risk_release`, and `risk_deny`.
 
 ```python
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from mjolnir_ml import WarrantLedger
+from mjolnir_ml.warrant import WarrantLedger
 
 signing_key = Ed25519PrivateKey.generate()
 ledger = WarrantLedger.issue(decision, PaymentPolicy, row, signing_key)
@@ -115,7 +135,7 @@ spec version, and Ed25519 signature. It is self-contained.
 ### 4. Audit independently
 
 ```python
-from mjolnir_ml import WarrantLedger
+from mjolnir_ml.warrant import WarrantLedger
 from mjolnir_ml.warrant.signing import key_id, public_key_b64
 
 public_key = signing_key.public_key()
@@ -160,6 +180,22 @@ python -m mjolnir_ml.auditor verify decision.bundle.json \
 }
 ```
 
+### 5. Optional: application datasets
+
+`mjolnir_ml.datasets` ships the long-form review-export loaders and two domain
+datasets:
+
+```python
+from mjolnir_ml.datasets import ad_state, pa_state
+
+ad = ad_state("AD-1042")        # ad-claims review
+pa = pa_state("PA-7741")        # prior authorization
+print(ad.cells, pa.cells)
+```
+
+The dataset modules document the columns a real export must provide; the shared
+loader validates reviewer coverage and confirmed facts.
+
 ## Developer and auditor surfaces
 
 | Role | Interface | Depends on model |
@@ -174,12 +210,19 @@ logic. It does not import the model, policy implementation, or scientific stack.
 
 | Package | Responsibility |
 |---|---|
+| `mjolnir_ml` (root) | version marker only; no symbol re-exports |
 | `mjolnir_ml.core` | policy, DSL, canonical model, frozen verdict/wire kernel, canonical JSON |
 | `mjolnir_ml.calibration` | conformal calibration, risk, regime |
 | `mjolnir_ml.release` | gates, feasibility, hazards, pair, reporting |
-| `mjolnir_ml.operations` | live operation, discovery, causal analysis |
-| `mjolnir_ml.warrant` | certificates, issuance, ledger, signing |
+| `mjolnir_ml.warrant` | certificates, issuance, ledger, signing (lazy facade) |
 | `mjolnir_ml.auditor` | independent public-key replay |
+| `mjolnir_ml.operations` | live operation, discovery, causal analysis |
+| `mjolnir_ml.admittance` | admission calculus: judgement, price, composition, clock, diagnosis, render |
+| `mjolnir_ml.datasets` | ad-claims and prior-authorization datasets + long-form export loaders |
+
+Dependency direction: `datasets -> admittance.calculus`; `admittance` never
+imports `datasets`. The `warrant` facade is lazy, so importing it does not load
+the model, cryptography, or the auditor.
 
 ## Core guarantees
 
@@ -226,6 +269,12 @@ successful replay.
 - readiness reports, hazard ledgers, live sessions, containment, promotion, and
   change gates;
 - causal analysis tools;
+- admission calculus over finite hypothesis classes (`rel` / `rev` / `den` /
+  `abs`), with priced boundaries, composition, expiry clocks, and diagnosis;
+- closed-set recovery with credal sets, evidence filtering, refutation, and
+  content-addressed recovery certificates;
+- ad-claims and prior-authorization datasets with long-form loaders and
+  discrimination-graph visualisation;
 - signed certificates and independent Ed25519 audit bundles.
 
 ## Requirements
@@ -242,7 +291,7 @@ python -m pytest tests -q
 python -m pytest tests -q --cov=mjolnir_ml --cov-report=term-missing
 ```
 
-Validation result: **401 tests passed, 2 skipped**. Auditor path: **100% line coverage**. Full package: **100% line coverage**.
+Validation result: **530 tests passed, 2 skipped**. Auditor path: **100% line coverage**. Full package: **100% line coverage**. Example notebooks execute with 0 errors; the three workbook suites pass (12 + 12 + 8).
 
 ## Scope
 

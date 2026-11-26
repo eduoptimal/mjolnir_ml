@@ -21,6 +21,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from mjolnir_ml.admittance.calculus import State
+from mjolnir_ml.datasets._shared import assemble
 
 MET = "met"
 NOT_MET = "not_met"
@@ -224,57 +225,17 @@ def pa_cases_from_rows(rows) -> list:
 
     Required columns: `case_id`, `reviewer`, `criterion`, `verdict`.
     Optional: `therapy`, `payer`, `confirmed_verdict`, `confirmed_days_ago`,
-    `verifiable`. Every reviewer must cover every criterion; conflicting
-    confirmed facts are refused.
+    `verifiable`. The shared loader enforces full reviewer coverage and refuses
+    duplicate verdicts and conflicting confirmed facts.
     """
-    rows = list(rows)
-    if not rows:
-        return []
-    missing = [c for c in _REQUIRED if c not in rows[0]]
-    if missing:
-        raise ValueError(f"missing required columns {missing}; see PA_SCHEMA")
-    groups = {}
-    for row in rows:
-        cid = row["case_id"]
-        group = groups.setdefault(cid, {
-            "meta": row, "readings": {}, "confirmed": {},
-            "confirmed_days_ago": {}, "verifiable": {}})
-        reviewer, criterion = row["reviewer"], row["criterion"]
-        reading = group["readings"].setdefault(reviewer, {})
-        if criterion in reading:
-            raise ValueError(f"duplicate verdict for {cid!r}/{reviewer!r}/"
-                             f"{criterion!r}")
-        reading[criterion] = row["verdict"]
+    return [PriorAuthCase(g.case_id, g.meta.get("therapy", ""),
+                          g.meta.get("payer", ""), g.items, g.readings,
+                          g.confirmed, g.days, g.channel)
+            for g in assemble(rows, required=_REQUIRED,
+                              item_field="criterion",
+                              channel_field="verifiable",
+                              schema_name="PA_SCHEMA")]
 
-        fact = row.get("confirmed_verdict")
-        if fact not in (None, ""):
-            previous = group["confirmed"].get(criterion, _MISSING)
-            if previous is not _MISSING and previous != fact:
-                raise ValueError(
-                    f"conflicting confirmed_verdict for {cid!r}/"
-                    f"{criterion!r}: {previous!r} vs {fact!r}")
-            group["confirmed"][criterion] = fact
-            age = row.get("confirmed_days_ago")
-            if age is not None:
-                group["confirmed_days_ago"][criterion] = age
-        if "verifiable" in row:
-            group["verifiable"][criterion] = bool(row["verifiable"])
-
-    out = []
-    for cid in sorted(groups):
-        group = groups[cid]
-        criteria = tuple(sorted({c for reading in group["readings"].values()
-                                 for c in reading}))
-        channel = tuple(c for c in criteria
-                        if group["verifiable"].get(c, True))
-        out.append(PriorAuthCase(
-            cid, group["meta"].get("therapy", ""),
-            group["meta"].get("payer", ""), criteria, group["readings"],
-            group["confirmed"], group["confirmed_days_ago"], channel))
-    return out
-
-
-_MISSING = object()
 
 
 __all__ = ["MET", "NOT_MET", "PA_VALUES", "PA_SCHEMA", "PriorAuthCase",

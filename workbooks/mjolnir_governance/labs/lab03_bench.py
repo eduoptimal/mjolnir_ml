@@ -12,7 +12,8 @@ import random
 
 from _harness import emit, parse_args
 
-from mjolnir_ml import RELEASE, omega_pair
+from mjolnir_ml.core import RELEASE
+from mjolnir_ml.release import omega_pair
 
 
 def batch(n=200):

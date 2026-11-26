@@ -9,8 +9,17 @@ from __future__ import annotations
 
 from _harness import emit, parse_args
 
-from mjolnir_ml import (ASK, DENY, RELEASE, DecisionModel, DecisionPolicyBase,
-                        DslError, dsl, feasibility, rule)
+from mjolnir_ml.core import (
+    ASK,
+    DENY,
+    DecisionModel,
+    DecisionPolicyBase,
+    DslError,
+    RELEASE,
+    dsl,
+    rule,
+)
+from mjolnir_ml.release.feasibility import feasibility
 
 
 @dsl

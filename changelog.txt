@@ -1,0 +1,253 @@
+mjolnir_ml — import-hierarchy refactor
+=====================================
+Date: 2026-11-25
+Package version: 0.1.1 (no version bump; import-path change only)
+
+Summary
+-------
+The package root no longer re-exports domain symbols. Every application imports
+from a functional subpackage. Public functions and classes keep their names;
+only import paths changed.
+
+Old:
+    from mjolnir_ml import pa_cases
+    from mjolnir_ml import admit
+    from mjolnir_ml import DecisionModel, dsl, rule
+
+New:
+    from mjolnir_ml.datasets import pa_cases
+    from mjolnir_ml.admittance import admit
+    from mjolnir_ml.core import DecisionModel, dsl, rule
+
+`mjolnir_ml/__init__.py` now contains only `__version__` and
+`__all__ = ["__version__"]`. There is no root symbol resolver and there are no
+dataset shims under `admittance`.
+
+
+Public entry points
+-------------------
+mjolnir_ml.core
+    DecisionModel, DecisionPolicyBase, Policy, Disposition, dsl, rule,
+    compile_class, RELEASE, ASK, DENY, ABSTAIN, WIRE, project, strictest
+
+mjolnir_ml.calibration
+    Kappa, AdaptiveKappa, fit_kappa, RiskIndex, fit_risk_index,
+    crc_threshold, crc_thresholds, MultivariateRegimeFloor, errors
+
+mjolnir_ml.release
+    Costs, cost_policy, RiskControlledReleaseGate, AbstentionCertificate,
+    FeasibilityReport, HazardLedger, Pair, omega_pair, readiness/report
+    modules, audit, wilson
+
+mjolnir_ml.warrant  (lazy facade)
+    WarrantLedger, certify, verify_certificate, CertificateError,
+    CERT_SCHEMA, issue_bundle, replay_local, signing helpers
+
+mjolnir_ml.auditor
+    AuditReport, load_bundle, load_trust, verify_bundle, schemas
+
+mjolnir_ml.operations
+    LiveSession, Journal, ChangeSet, ApprovalAuthority, Containment,
+    DiscoverySession, Census, KnowledgeLedger, DiscoveryContainment,
+    CausalSession, CausalClaim, Strategy, do, event_study
+
+mjolnir_ml.admittance
+    State, admit, the four moves, price, composition, clock, diagnosis,
+    render/visualize
+
+mjolnir_ml.datasets
+    ad_cases, ad_case, ad_state, ad_rows, ad_calibration, AdCase,
+    cases_from_rows, ad_cases_from_rows,
+    pa_cases, pa_case, pa_state, pa_rows, pa_calibration, PriorAuthCase,
+    pa_cases_from_rows, AD_SCHEMA, PA_SCHEMA, PASS/FAIL, MET/NOT_MET
+
+
+Breaking changes
+----------------
+1. Root symbol imports removed.
+   from mjolnir_ml import <symbol>  -> ImportError
+   Import from the owning subpackage instead.
+
+2. Admittance dataset shims removed.
+   mjolnir_ml.admittance.datasets    -> ModuleNotFoundError
+   mjolnir_ml.admittance.prior_auth  -> ModuleNotFoundError
+   Use mjolnir_ml.datasets.ad_claims and mjolnir_ml.datasets.prior_auth.
+
+3. `admittance` no longer exports dataset names (ad_*, pa_*, schemas,
+   AdCase/PriorAuthCase, PASS/FAIL, MET/NOT_MET). They live in
+   `mjolnir_ml.datasets`.
+
+4. `admittance` no longer exports `VERDICTS` (it collided with
+   `core.verdict.VERDICTS`). Use `admittance.calculus.VERDICTS` if needed.
+
+5. Module rename:
+   mjolnir_ml.admittance.compose  ->  mjolnir_ml.admittance.composition
+   The public function `compose` is unchanged and still exported from
+   `mjolnir_ml.admittance`; the module was renamed so the function does not
+   shadow the module.
+
+6. Same-named module/function collisions are resolved by not shadowing:
+   - release.feasibility.feasibility
+   - release.readiness.readiness
+   - release.report.report
+   The functions are imported from their modules; the package does not
+   re-export the same name as a submodule.
+
+7. `core.digest` is not re-exported (would shadow the `core.digest` module).
+   Use `from mjolnir_ml.core.digest import digest, estimator_digest`.
+   `estimator_digest` is on the core facade.
+
+8. `datasets` exports `AdCase`, not a bare `Case`. The ad-claims class remains
+   `mjolnir_ml.datasets.ad_claims.Case`; the side alias preserves the old
+   behavior without a name collision on the facade.
+
+
+Structural manifest
+-------------------
+Added (top-level subpackage facades):
+    mjolnir_ml/core/__init__.py
+    mjolnir_ml/calibration/__init__.py
+    mjolnir_ml/release/__init__.py
+    mjolnir_ml/warrant/__init__.py            (lazy facade)
+    mjolnir_ml/operations/__init__.py
+
+Added (datasets package):
+    mjolnir_ml/datasets/__init__.py
+    mjolnir_ml/datasets/ad_claims.py
+    mjolnir_ml/datasets/prior_auth.py
+    mjolnir_ml/datasets/_shared.py
+
+Moved:
+    mjolnir_ml/admittance/datasets.py    -> mjolnir_ml/datasets/ad_claims.py
+    mjolnir_ml/admittance/prior_auth.py  -> mjolnir_ml/datasets/prior_auth.py
+
+Renamed:
+    mjolnir_ml/admittance/compose.py     -> mjolnir_ml/admittance/composition.py
+
+Removed:
+    mjolnir_ml/admittance/datasets.py    (deprecated shim)
+    mjolnir_ml/admittance/prior_auth.py  (deprecated shim)
+
+Modified:
+    mjolnir_ml/__init__.py               (version-only)
+    mjolnir_ml/admittance/__init__.py    (dataset names and VERDICTS removed;
+                                          imports composition)
+    mjolnir_ml/auditor/__init__.py       (__all__ sorted)
+    mjolnir_ml/core/__init__.py          (new facade)
+    mjolnir_ml/calibration/__init__.py   (new facade)
+    mjolnir_ml/release/__init__.py       (new facade; no module/function shadows)
+    mjolnir_ml/warrant/__init__.py       (new lazy facade)
+    mjolnir_ml/operations/__init__.py    (new facade; Containment aliases)
+    mjolnir_ml/core/dsl.py               (docstring import example)
+
+Added tests:
+    tests/test_import_boundary.py
+    tests/test_admittance_datasets.py
+    tests/test_admittance_prior_auth.py
+    tests/test_admittance_image.py
+
+Migrated consumers:
+    README.md
+    examples/quickstart.py
+    examples/*.ipynb                    (8 notebooks)
+    tests/*.py                          (root imports -> subpackage imports)
+    .research/code/experiments/*.py     (21 files)
+    .research/code/tests/*.py
+    workbooks/*/labs/*.py               (21 files)
+    workbooks/*/vendor/.../integrations.py
+
+
+Naming and collision decisions
+------------------------------
+- Package names: core, calibration, release, warrant, auditor, operations,
+  admittance, datasets.
+- `datasets` is top-level; domain modules are `datasets.ad_claims` and
+  `datasets.prior_auth`.
+- `operations.live/discovery/causal` remain nested.
+- `operations.Containment` = live containment.
+- `operations.DiscoveryContainment` = discovery containment alias.
+- `operations` does not export either `SCHEMA` constant.
+- `core.DENY` / `core.ABSTAIN` are the wire values ("deny"/"abstain").
+  Engine verdict names stay in `core.verdict`.
+- `core.VERDICTS` is the engine tuple. `admittance.calculus.VERDICTS` is the
+  admission tuple; it is not re-exported from the admittance facade.
+- Dataset functions keep their domain prefixes (`ad_*`, `pa_*`). Added side
+  aliases: `AdCase`, `ad_cases_from_rows`.
+- `datasets/_shared.py` owns the long-form loader validation for both domains.
+
+Dependency direction:
+    datasets  -> admittance.calculus
+    admittance -> stdlib only
+    core -> nothing
+    calibration -> core
+    release -> core, calibration
+    warrant -> core (lazy)
+    auditor -> core
+    operations.live -> core, warrant
+    operations.discovery -> core
+    operations.causal -> operations.discovery
+    admittance never imports datasets.
+
+
+Migration map (common symbols)
+------------------------------
+Root symbol                         New import
+------------                        ----------
+DecisionModel                       from mjolnir_ml.core import DecisionModel
+DecisionPolicyBase, dsl, rule       from mjolnir_ml.core import ...
+RELEASE, ASK, DENY, ABSTAIN         from mjolnir_ml.core import ...
+Policy, Disposition, MODEL_FACTS    from mjolnir_ml.core import ...
+Kappa, fit_kappa                    from mjolnir_ml.calibration import ...
+RiskIndex, crc_threshold(s)         from mjolnir_ml.calibration import ...
+Costs, cost_policy                  from mjolnir_ml.release import ...
+RiskControlledReleaseGate           from mjolnir_ml.release import ...
+HazardLedger, omega_pair, wilson    from mjolnir_ml.release import ...
+WarrantLedger, certify              from mjolnir_ml.warrant import ...
+verify_bundle, AuditReport          from mjolnir_ml.auditor import ...
+LiveSession, Journal, ChangeSet     from mjolnir_ml.operations import ...
+DiscoverySession, KnowledgeLedger   from mjolnir_ml.operations import ...
+CausalSession, CausalClaim, do      from mjolnir_ml.operations import ...
+State, admit, acquire, expire       from mjolnir_ml.admittance import ...
+Price, priced_set, option_value     from mjolnir_ml.admittance import ...
+visualize, to_png_bytes             from mjolnir_ml.admittance import ...
+ad_cases, ad_case, ad_state         from mjolnir_ml.datasets import ...
+pa_cases, pa_case, pa_state         from mjolnir_ml.datasets import ...
+AD_SCHEMA, PA_SCHEMA                from mjolnir_ml.datasets import ...
+
+
+Verification
+------------
+- tests: 530 passed, 2 skipped
+- package coverage: 100% (5,459 statements, 0 missed)
+- workbook suites: 12 + 12 + 8 passed
+- example notebooks: 8 re-executed with 0 errors
+- import boundary contract: enforced by tests/test_import_boundary.py
+  - root namespace exposes only __version__
+  - old root symbol imports fail
+  - removed admittance dataset shims raise ModuleNotFoundError
+  - every package __all__ is sorted, unique, and resolvable
+  - no internal root-symbol imports
+  - datasets never imports the admittance facade
+
+
+Notes
+-----
+- No public function or class was renamed.
+- `__version__` stays 0.1.1; this is an import-path refactor, not a behavior
+  change.
+- `todo.md` records the full plan and delivered state.
+
+
+2026-11-25 — closed-set recovery
+-------------------------------
+- Added `mjolnir_ml.admittance.closed_set`:
+  `Recovery`, `posterior`, `recover`, `recover_from_state`.
+- Closed-set operator: posterior over a finite label set, credal set at `tau`,
+  top-1 label/confidence, entropy, survivor count, refutation, content-addressed
+  digest.
+- Exported from `mjolnir_ml.admittance`; names are listed in the root `__all__`
+  (the root has no symbol resolver).
+- Added `tests/test_closed_set.py` (100% module coverage).
+- Added `examples/closed_set_recovery.ipynb`: a self-contained didactic
+  pipeline on an illustrative synthetic reader committee, with no research
+  dataset or experiment artifact; executed with 0 errors.

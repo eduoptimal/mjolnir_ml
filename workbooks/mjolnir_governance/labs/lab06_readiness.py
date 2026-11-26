@@ -9,8 +9,15 @@ from __future__ import annotations
 
 from _harness import emit, parse_args
 
-from mjolnir_ml import (DecisionModel, DecisionPolicyBase, RELEASE,
-                        ReadinessThresholds, dsl, readiness, rule)
+from mjolnir_ml.core import (
+    DecisionModel,
+    DecisionPolicyBase,
+    RELEASE,
+    dsl,
+    rule,
+)
+from mjolnir_ml.release import ReadinessThresholds
+from mjolnir_ml.release.readiness import readiness
 
 
 @dsl

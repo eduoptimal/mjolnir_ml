@@ -10,8 +10,15 @@ from __future__ import annotations
 
 from _harness import emit, parse_args
 
-from mjolnir_ml import (CERTIFIED, DECLINED, REFUTED, CausalClaim,
-                        CausalSession, Strategy, do)
+from mjolnir_ml.operations import (
+    CERTIFIED,
+    CausalClaim,
+    CausalSession,
+    DECLINED,
+    REFUTED,
+    Strategy,
+    do,
+)
 
 
 def claims():

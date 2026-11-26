@@ -10,7 +10,8 @@ from __future__ import annotations
 
 from _harness import emit, parse_args
 
-from mjolnir_ml import (ASK, DENY, RELEASE, Costs, DecisionModel, cost_policy)
+from mjolnir_ml.core import ASK, DENY, DecisionModel, RELEASE
+from mjolnir_ml.release import Costs, cost_policy
 
 
 class ScoreClf:

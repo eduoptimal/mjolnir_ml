@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from _harness import emit, parse_args
 
-from mjolnir_ml import (ASK, DENY, RELEASE, degenerate_controls, omega_pair)
+from mjolnir_ml.core import ASK, DENY, RELEASE
+from mjolnir_ml.release import degenerate_controls, omega_pair
 
 
 def main() -> None:

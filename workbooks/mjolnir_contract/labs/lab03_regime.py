@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from _harness import emit, normalize_basis, out_of_regime, parse_args
 
-from mjolnir_ml import (ASK, DecisionModel, DecisionPolicyBase,
-                        MultivariateRegimeFloor, dsl, rule)
+from mjolnir_ml.calibration import MultivariateRegimeFloor
+from mjolnir_ml.core import ASK, DecisionModel, DecisionPolicyBase, dsl, rule
 
 
 @dsl

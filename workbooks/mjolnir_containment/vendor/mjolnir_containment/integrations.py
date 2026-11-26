@@ -12,35 +12,35 @@ from typing import Any
 
 def volume_one_certify(*args: Any, **kwargs: Any) -> Any:
     """Call the Volume I certificate constructor."""
-    from mjolnir_ml import certify
+    from mjolnir_ml.warrant import certify
 
     return certify(*args, **kwargs)
 
 
 def volume_one_verify(certificate: Any) -> Any:
     """Verify a Volume I certificate."""
-    from mjolnir_ml import verify_certificate
+    from mjolnir_ml.warrant import verify_certificate
 
     return verify_certificate(certificate)
 
 
 def volume_two_hazard_ledger(*args: Any, **kwargs: Any) -> Any:
     """Construct the Volume II hazard ledger."""
-    from mjolnir_ml import HazardLedger
+    from mjolnir_ml.release import HazardLedger
 
     return HazardLedger(*args, **kwargs)
 
 
 def volume_two_readiness(*args: Any, **kwargs: Any) -> Any:
     """Evaluate the Volume II readiness gate."""
-    from mjolnir_ml import readiness
+    from mjolnir_ml.release.readiness import readiness
 
     return readiness(*args, **kwargs)
 
 
 def volume_two_omega_pair(*args: Any, **kwargs: Any) -> Any:
     """Compute the Volume II Omega pair."""
-    from mjolnir_ml import omega_pair
+    from mjolnir_ml.release import omega_pair
 
     return omega_pair(*args, **kwargs)
 

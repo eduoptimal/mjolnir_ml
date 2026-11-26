@@ -9,8 +9,13 @@ from __future__ import annotations
 
 from _harness import emit, parse_args
 
-from mjolnir_ml import (CENSUS_VERDICTS, CERTIFIED, DECLINED, Candidate,
-                        DiscoverySession)
+from mjolnir_ml.operations import (
+    CENSUS_VERDICTS,
+    CERTIFIED,
+    Candidate,
+    DECLINED,
+    DiscoverySession,
+)
 
 
 def corpus():

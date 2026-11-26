@@ -8,8 +8,16 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from mjolnir_ml import (ASK, DENY, RELEASE, DecisionModel, DecisionPolicyBase,
-                        audit, dsl, rule)
+from mjolnir_ml.core import (
+    ASK,
+    DENY,
+    DecisionModel,
+    DecisionPolicyBase,
+    RELEASE,
+    dsl,
+    rule,
+)
+from mjolnir_ml.release import audit
 
 
 @dsl

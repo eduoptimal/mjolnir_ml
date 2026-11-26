@@ -9,9 +9,20 @@ from __future__ import annotations
 
 from _harness import emit, parse_args
 
-from mjolnir_ml import (ApprovalAuthority, ChangeSet, DecisionModel,
-                        DecisionPolicyBase, HazardLedger, Journal, LiveSession,
-                        RELEASE, dsl, rule)
+from mjolnir_ml.core import (
+    DecisionModel,
+    DecisionPolicyBase,
+    RELEASE,
+    dsl,
+    rule,
+)
+from mjolnir_ml.operations import (
+    ApprovalAuthority,
+    ChangeSet,
+    Journal,
+    LiveSession,
+)
+from mjolnir_ml.release import HazardLedger
 
 
 @dsl

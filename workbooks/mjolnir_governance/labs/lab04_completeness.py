@@ -9,7 +9,8 @@ from __future__ import annotations
 
 from _harness import emit, parse_args
 
-from mjolnir_ml import ASK, RELEASE, HazardLedger, measure_completeness
+from mjolnir_ml.core import ASK, RELEASE
+from mjolnir_ml.release import HazardLedger, measure_completeness
 
 
 class Disp:

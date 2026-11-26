@@ -11,8 +11,14 @@ from __future__ import annotations
 
 from _harness import emit, parse_args
 
-from mjolnir_ml import (CalibrationError, DecisionModel, DecisionPolicyBase,
-                        RELEASE, dsl, rule)
+from mjolnir_ml.calibration import CalibrationError
+from mjolnir_ml.core import (
+    DecisionModel,
+    DecisionPolicyBase,
+    RELEASE,
+    dsl,
+    rule,
+)
 
 
 @dsl

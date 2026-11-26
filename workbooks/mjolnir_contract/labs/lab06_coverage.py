@@ -9,8 +9,14 @@ from __future__ import annotations
 
 from _harness import emit, parse_args
 
-from mjolnir_ml import (DecisionModel, DecisionPolicyBase, RELEASE, dsl,
-                        omega_pair, rule)
+from mjolnir_ml.core import (
+    DecisionModel,
+    DecisionPolicyBase,
+    RELEASE,
+    dsl,
+    rule,
+)
+from mjolnir_ml.release import omega_pair
 
 
 @dsl

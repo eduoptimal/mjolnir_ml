@@ -8,8 +8,15 @@ from __future__ import annotations
 
 from _harness import emit, parse_args
 
-from mjolnir_ml import (ASK, DENY, RELEASE, DecisionModel,
-                        DecisionPolicyBase, dsl, rule)
+from mjolnir_ml.core import (
+    ASK,
+    DENY,
+    DecisionModel,
+    DecisionPolicyBase,
+    RELEASE,
+    dsl,
+    rule,
+)
 
 
 @dsl

@@ -9,7 +9,13 @@ from __future__ import annotations
 
 from _harness import emit, normalize_basis, out_of_regime, parse_args
 
-from mjolnir_ml import DecisionModel, DecisionPolicyBase, RELEASE, dsl, rule
+from mjolnir_ml.core import (
+    DecisionModel,
+    DecisionPolicyBase,
+    RELEASE,
+    dsl,
+    rule,
+)
 
 
 @dsl

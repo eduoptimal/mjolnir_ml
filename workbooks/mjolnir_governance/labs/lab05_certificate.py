@@ -9,8 +9,14 @@ from __future__ import annotations
 
 from _harness import emit, parse_args
 
-from mjolnir_ml import (CertificateError, DecisionModel, DecisionPolicyBase,
-                        RELEASE, certify, dsl, rule, verify_certificate)
+from mjolnir_ml.core import (
+    DecisionModel,
+    DecisionPolicyBase,
+    RELEASE,
+    dsl,
+    rule,
+)
+from mjolnir_ml.warrant import CertificateError, certify, verify_certificate
 
 
 @dsl
