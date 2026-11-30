@@ -333,7 +333,7 @@ def report(dm: DecisionModel, rows, **kwargs) -> str:
             lines.append(f"  lo range [{_num(cb['min_lo'])}, "
                          f"{_num(cb['max_lo'])}] · hi range "
                          f"[{_num(cb['min_hi'])}, {_num(cb['max_hi'])}]"
-                         f"{f' · threshold {_num(f['threshold'])}' if f['threshold'] is not None else ''}")
+                         f"{(' · threshold ' + _num(f['threshold'])) if f['threshold'] is not None else ''}")
         if rb.get("min_p_event") is not None:
             lines.append(f"  p_event range [{_num(rb['min_p_event'])}, "
                          f"{_num(rb['max_p_event'])}] · "
